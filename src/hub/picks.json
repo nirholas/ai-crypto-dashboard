@@ -1,0 +1,56 @@
+[
+	{
+		"id": "f9ffbd30-3af3-4916-b623-a5d0e633d510",
+		"title": "Astronaut",
+		"prompt": "an astronaut in a white hard-shell spacesuit with a gold-visored helmet and chest control panel",
+		"glb": "https://three.ws/cdn/forge/0217092ca1cd/f9ffbd30-3af3-4916-b623-a5d0e633d510.web.glb"
+	},
+	{
+		"id": "bea837ce-a548-419f-9f93-87e4cdc97f97",
+		"title": "Celadon dragon",
+		"prompt": "a celadon ceramic statue of a coiled dragon, crackle glaze, museum piece, soft studio light",
+		"glb": "https://three.ws/cdn/forge/d393f2877c37/bea837ce-a548-419f-9f93-87e4cdc97f97.web.glb"
+	},
+	{
+		"id": "a52d3b99-f1a3-4107-a9e3-69bcaed7a6de",
+		"title": "Sunburst guitar",
+		"prompt": "a sunburst electric guitar with chrome hardware and a maple neck, product shot",
+		"glb": "https://three.ws/cdn/forge/56d4e334ebff/a52d3b99-f1a3-4107-a9e3-69bcaed7a6de.web.glb"
+	},
+	{
+		"id": "67f60f93-b156-46b1-b6fa-74b36c86f365",
+		"title": "Rune wizard",
+		"prompt": "a wizard in deep blue embroidered robes with a rune-carved staff and a long white beard",
+		"glb": "https://three.ws/cdn/forge/83a74aaf01c9/67f60f93-b156-46b1-b6fa-74b36c86f365.web.glb"
+	},
+	{
+		"id": "47185899-39d5-4fc8-b7dc-531b922789b4",
+		"title": "Gilded owl",
+		"prompt": "a gilded bronze statue of a perched owl, warm gold sheen, on a square stone plinth",
+		"glb": "https://three.ws/cdn/forge/37b0d66c91c2/47185899-39d5-4fc8-b7dc-531b922789b4.web.glb"
+	},
+	{
+		"id": "eda3dec9-aa5d-4152-b249-ef4f40d738cd",
+		"title": "Red fox",
+		"prompt": "a red fox",
+		"glb": "https://three.ws/cdn/forge/anon/eda3dec9-aa5d-4152-b249-ef4f40d738cd.web.glb"
+	},
+	{
+		"id": "5146ee2a-7896-4a0f-82cf-03d66eefab05",
+		"title": "Viking shieldmaiden",
+		"prompt": "a viking shieldmaiden in a riveted mail shirt with a fur mantle and a round painted shield",
+		"glb": "https://three.ws/cdn/forge/9bff02905226/5146ee2a-7896-4a0f-82cf-03d66eefab05.web.glb"
+	},
+	{
+		"id": "84d5d6ad-7489-4f16-85ec-5b96359e5db5",
+		"title": "Rotary telephone",
+		"prompt": "a vintage rotary telephone in cream bakelite with a coiled cord and a metal dial",
+		"glb": "https://three.ws/cdn/forge/2785d175924c/84d5d6ad-7489-4f16-85ec-5b96359e5db5.web.glb"
+	},
+	{
+		"id": "f8dbe374-4ec1-402f-97d9-222cd4fa34b1",
+		"title": "Snow wolf",
+		"prompt": "a detailed resin model of a standing wolf with a thick fur coat on a snow base",
+		"glb": "https://three.ws/cdn/forge/a3bc207de2d2/f8dbe374-4ec1-402f-97d9-222cd4fa34b1.web.glb"
+	}
+]

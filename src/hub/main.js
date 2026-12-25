@@ -13,8 +13,8 @@
 //
 // Pure rules live beside this file and are unit tested (tests/hub.test.js):
 // domains.js (what belongs where, search), tabs.js (tab state, restore, deep
-// links), assist.js (what the assistant may open), gallery.js (the wall of real
-// creations on Home), source.js (what a tab may show). See docs/hub.md.
+// links), assist.js (what the assistant may open), picks.js (the wall of
+// models on Home), source.js (what a tab may show). See docs/hub.md.
 
 import { icon, registerGlyph } from '../desktop/icons.js';
 import '../styles/tokens.css';
@@ -24,8 +24,8 @@ import { cleanTitle } from '../desktop/title.js';
 import { DOMAINS, buildCatalog, domainById, extraPages, groupsFor, pathOnly, searchCatalog } from './domains.js';
 import { MAX_TABS, activateTab, bootState, closeTab, hashPath, isFramablePath, liveTabIds, openTab, serialize, tabKey, updateTab } from './tabs.js';
 import { assistantApps } from './assist.js';
-import { WALL_FETCH, WALL_SIZE, wallTiles } from './gallery.js';
-import { SITE, assistantEmbed, frameSrc, modelId, modelIndex, sitePath, siteUrl } from './source.js';
+import { PICKS } from './picks.js';
+import { SITE, assistantEmbed, frameSrc, sitePath, siteUrl } from './source.js';
 
 /** True in a static build. `npm run dev` proxies three.ws, so tools are same-origin there. */
 const HOSTED = !import.meta.env.DEV;
@@ -46,7 +46,6 @@ const CARD_LINKS = 4;
 const SLOW_MS = 15000;
 const NAV_DATA = new URL('nav-data.js', document.baseURI).href;
 const FEATURES = new URL('features.json', document.baseURI).href;
-const GALLERY = link(`/api/forge-gallery?scope=community&limit=${WALL_FETCH}`);
 const PLACE = 'the three.ws Hub';
 const FRAME_ALLOW = 'clipboard-read; clipboard-write; fullscreen; microphone; camera; xr-spatial-tracking; web-share';
 const NARROW = matchMedia('(max-width: 900px)');
@@ -64,7 +63,6 @@ const stage = $('hub-stage');
 const home = $('hub-home');
 const cardsEl = $('hub-domain-cards');
 const newEl = $('hub-new');
-const madeEl = $('hub-made');
 const wallEl = $('hub-wall');
 const dock = $('hub-assist');
 const assistBtn = $('hub-assist-btn');
@@ -106,8 +104,8 @@ let catalogFailed = false;
 let extras = [];
 let favs = readList(FAV_KEY);
 let recents = readList(RECENT_KEY);
-/** model id -> its files, filled from the gallery feed */
-let models = new Map();
+/** Renders of the picks, by model id. */
+const RENDERS = import.meta.glob('./made/*.webp', { eager: true, query: '?url', import: 'default' });
 /** tab id -> { wrap, frame, skel, slow, reverts }, or { wrap, frame, card } for a tool that cannot be framed */
 const frames = new Map();
 
@@ -378,7 +376,7 @@ function createCard(tab) {
 }
 
 function createFrame(tab) {
-	const src = frameSrc(tab.path, { hosted: HOSTED, title: tab.title, models });
+	const src = frameSrc(tab.path, { hosted: HOSTED, title: tab.title, picks: PICKS });
 	if (!src) return createCard(tab);
 	const wrap = document.createElement('div');
 	wrap.className = 'hub-frame';
@@ -423,7 +421,7 @@ function reload(id) {
 	f.skel.hidden = false;
 	f.wrap.setAttribute('aria-busy', 'true');
 	armSlow(f);
-	f.frame.src = frameSrc(tab.path, { hosted: HOSTED, title: tab.title, models });
+	f.frame.src = frameSrc(tab.path, { hosted: HOSTED, title: tab.title, picks: PICKS });
 }
 
 function onFrameLoad(id) {
@@ -459,8 +457,6 @@ function syncFrames() {
 	const live = new Set(liveTabIds(state));
 	for (const id of [...frames.keys()]) if (!live.has(id)) dropFrame(id);
 	const tab = activeTab();
-	// A model opened from a link becomes a frame once the gallery says where its file is.
-	if (tab && frames.get(tab.id)?.card && models.has(modelId(tab.path))) dropFrame(tab.id);
 	if (tab && !frames.has(tab.id)) createFrame(tab);
 	for (const [id, f] of frames) f.wrap.hidden = id !== state.active;
 	home.hidden = state.active !== null;
@@ -559,67 +555,24 @@ cardsEl.addEventListener('click', (e) => {
 	if (b) selectDomain(b.dataset.domain);
 });
 
-// ---------- home: the wall of real creations ----------
-// Real output is the only decoration on Home (docs/research/3d-product-design-notes-2026-12.md).
-// A tile opens the model page in a tab; "Use this prompt" puts its prompt in the box above.
-let wall = [];
-let wallPool = [];
-const wallSkeleton = () => `<div class="hub-skel-wall" aria-hidden="true">${'<span></span>'.repeat(WALL_SIZE)}</div>`;
-const tileHtml = (t, i) =>
-	`<article class="hub-tile" data-tile="${t.id}">` +
-	`<a class="hub-tile-open" href="${esc(link(t.href))}" data-open data-title="${esc(t.tab)}">` +
-	`<img src="${esc(link(t.img))}" alt="" loading="${i < 3 ? 'eager' : 'lazy'}" decoding="async" />` +
-	`<span class="hub-tile-title">${esc(t.title)}</span></a>` +
-	`<button type="button" class="hub-tile-use" data-use-prompt="${t.id}" aria-label="Use this prompt: ${esc(t.title)}">Use this prompt</button>` +
+// ---------- home: the wall of picks ----------
+// Real output is the only decoration on Home (docs/design-notes.md). A tile
+// opens the model in a tab; "Use this prompt" puts its prompt in the box above.
+const tileHtml = (p, i) =>
+	`<article class="hub-tile">` +
+	`<a class="hub-tile-open" href="${esc(link(p.href))}" data-open data-title="${esc(p.title)}">` +
+	`<img src="${esc(RENDERS[`./made/${p.id}.webp`])}" alt="" width="440" height="440" loading="${i < 5 ? 'eager' : 'lazy'}" decoding="async" />` +
+	`<span class="hub-tile-title">${esc(p.title)}</span></a>` +
+	`<button type="button" class="hub-tile-use" data-use-prompt="${p.id}" aria-label="Use the prompt for ${esc(p.title)}">Use this prompt</button>` +
 	`</article>`;
 function renderWall() {
-	wallEl.dataset.count = String(wall.length);
-	wallEl.innerHTML = wall.length
-		? wall.map(tileHtml).join('')
-		: `<div class="hub-empty hub-wall-empty"><p>Nothing has been shared to the public gallery yet. Describe a model in the box above and choose Make it in 3D to put the first one here.</p><button type="button" class="hub-btn" data-focus-prompt>Write a prompt</button></div>`;
+	wallEl.innerHTML = PICKS.map(tileHtml).join('');
 }
-async function paintWall() {
-	madeEl.hidden = false;
-	wallEl.setAttribute('aria-busy', 'true');
-	wallEl.dataset.count = '';
-	wallEl.innerHTML = wallSkeleton();
-	try {
-		const r = await fetch(GALLERY, { credentials: 'same-origin', headers: { accept: 'application/json' } });
-		if (!r.ok) throw new Error(`gallery ${r.status}`);
-		const payload = await r.json();
-		// The public gallery can be switched off on the server. Then there is nothing to show or to fix.
-		if (payload?.enabled === false) madeEl.hidden = true;
-		models = modelIndex(payload);
-		if (HOSTED && models.has(modelId(activeTab()?.path))) syncFrames();
-		wallPool = wallTiles(payload, WALL_FETCH);
-		wall = wallPool.slice(0, WALL_SIZE);
-		renderWall();
-	} catch {
-		wall = wallPool = [];
-		wallEl.dataset.count = '';
-		wallEl.innerHTML = `<div class="hub-error" role="alert"><p>The gallery did not load. Every 3D tool is still one click away on the rail.</p><button type="button" class="hub-btn" data-retry-wall>Try again</button></div>`;
-	}
-	wallEl.setAttribute('aria-busy', 'false');
-}
-// A preview that no longer exists leaves a hole: drop it and bring in the next creation.
-wallEl.addEventListener(
-	'error',
-	(e) => {
-		const tile = e.target instanceof HTMLImageElement ? e.target.closest('[data-tile]') : null;
-		if (!tile) return;
-		wallPool = wallPool.filter((t) => t.id !== tile.dataset.tile);
-		wall = wallPool.slice(0, WALL_SIZE);
-		renderWall();
-	},
-	true,
-);
 wallEl.addEventListener('click', (e) => {
-	if (e.target.closest('[data-retry-wall]')) return paintWall();
-	if (e.target.closest('[data-focus-prompt]')) return focusPrompt();
-	const use = e.target.closest('[data-use-prompt]');
-	const tile = use && wall.find((t) => t.id === use.dataset.usePrompt);
-	if (!tile) return;
-	promptInput.value = tile.prompt;
+	const id = e.target.closest('[data-use-prompt]')?.dataset.usePrompt;
+	const pick = PICKS.find((p) => p.id === id);
+	if (!pick) return;
+	promptInput.value = pick.prompt;
 	syncPrompt();
 	focusPrompt();
 	toast('Prompt added. Edit it, then choose Make it in 3D.');
@@ -959,6 +912,6 @@ loadCatalog().then(() => {
 	paintChrome();
 });
 paintNew();
-paintWall();
+renderWall();
 if (ui.assist && !NARROW.matches) openAssist();
 else showDock(false);

@@ -12,7 +12,7 @@ It is a view over the tools that already exist, not a copy of them. On three.ws,
 - **Search.** `Ctrl K` (`Cmd K` on a Mac) searches every menu destination at once, then every product page on the site once the page index has loaded. Two extra rows always sit under the results: hand the text to the assistant, or send it to Forge as a 3D prompt.
 - **A docked assistant.** The Assistant button opens a chat pane beside your work. It streams from `/api/chat`, works signed out, and can open a tool for you in a new tab.
 - **One prompt on Home.** Type what you want. Enter asks the assistant, "Make it in 3D" opens Forge with the prompt filled in, and "Search tools" moves the text into search.
-- **Made on three.ws.** Under the prompt, a wall of nine real models from the public Forge gallery, newest first. Click one to open its model page in a tab. "Use this prompt" on a tile puts that model's prompt in the box so you can edit it and make your own version.
+- **Made on three.ws.** Under the prompt, nine models picked by hand from the public Forge archive, each shown as a render of the real 3D file. Click one to open it in a tab. "Use this prompt" puts its prompt in the box so you can edit it and make your own version. "See every model" opens the full archive.
 - **Everything in the Hub.** An index of the nine domains with the first tools of each, so the whole platform is one scroll from the prompt.
 - **Your shortcuts.** Home lists the tools you pinned and the last six you opened. These are shared with [`/everything`](https://three.ws/everything): a tool pinned there is pinned here.
 - **New on three.ws.** Product pages added in the last 45 days, newest first.
@@ -58,7 +58,7 @@ All three show the same tools. The [web desktop](https://three.ws/desktop) frame
 | Domains | [`src/hub/domains.js`](../src/hub/domains.js) | Which domain and group each menu destination belongs to, and search ranking |
 | Tabs | [`src/hub/tabs.js`](../src/hub/tabs.js) | Which tabs exist, which is active, which frames stay loaded, what is saved and what a deep link may open |
 | Assistant list | [`src/hub/assist.js`](../src/hub/assist.js) | Which tools the assistant is told about |
-| Wall | [`src/hub/gallery.js`](../src/hub/gallery.js) | Which gallery creations become tiles, and what a tile may link to and show |
+| Wall | [`src/hub/picks.json`](../src/hub/picks.json), [`src/hub/made/`](../src/hub/made) | Which models Home shows, and their renders |
 | Tab contents | [`src/hub/source.js`](../src/hub/source.js) | Whether a tab frames the real page, a model embed or a card |
 | Shell | [`src/hub/main.js`](../src/hub/main.js), [`src/hub/hub.css`](../src/hub/hub.css), [`index.html`](../index.html) | Rendering, frames, search, the prompt, the dock |
 
@@ -68,7 +68,7 @@ All three show the same tools. The [web desktop](https://three.ws/desktop) frame
 
 **The assistant is the desktop's.** The Hub mounts the pane from [`src/desktop/assistant`](../src/desktop/assistant) into its dock and passes its own list of destinations. The chat API caps the system prompt at 2000 characters, so the list holds every domain's start page first, then more tools per domain in rounds until the budget is used.
 
-**Home shows real work.** The wall reads `GET /api/forge-gallery?scope=community&limit=24` and keeps the first nine creations that have a valid id, a prompt and a usable preview image. A prompt and a preview URL are written by whoever made the model, so `gallery.js` treats both as untrusted: the id must be a UUID because it becomes the `/m/<id>` path, the image must be `https` or a same-site path, and the text is escaped when it is painted. A preview that fails to load is dropped and the next creation takes its place. While the feed loads the wall is a skeleton in its final shape; if the feed fails there is a retry; if the gallery is empty the wall says how to make the first model; if the gallery is switched off the section is hidden.
+**Home shows real work.** The wall used to be the newest nine creations, shown with the reference image the Forge draws before it builds a model. Those images are not the model, and the newest nine are rarely the best nine. The wall is now a fixed list of picks. To change one, edit `picks.json` (its id, title, prompt and file come from the model on three.ws) and save a square render of the file on a transparent background as `made/<id>.webp`. `npm test` fails if a pick has no render.
 
 **Nothing is stored on a server.** Tabs live in `localStorage` under `tws-hub:v1`; pins and recents under `tws:fav` and `tws:recent`.
 
@@ -89,4 +89,4 @@ Add the page to the three.ws menu, then run `npm run sync`. If its menu section 
 
 ## Tests
 
-`tests/hub.test.js` runs the domain model against the real menu (every destination placed, no empty group, no dead pin), search ranking, the tab rules (dedupe, the 12-tab cap, close order, loaded-frame budget, storage round trip, hostile stored data, deep links) the assistant list (fits the prompt cap, only ids the reply parser accepts), the wall (feed to tiles, repeats and unsafe ids, previews and prompts dropped, odd payloads survived).
+`tests/hub.test.js` runs the domain model against the real menu (every destination placed, no empty group, no dead pin), search ranking, the tab rules (dedupe, the 12-tab cap, close order, loaded-frame budget, storage round trip, hostile stored data, deep links) the assistant list (fits the prompt cap, only ids the reply parser accepts), the wall (nine picks, each with a render and a file on three.ws).

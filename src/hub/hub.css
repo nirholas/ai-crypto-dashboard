@@ -217,7 +217,6 @@ html {
 }
 .hub-skel-list span,
 .hub-skel-cards span,
-.hub-skel-wall span,
 .hub-frame-bones span,
 .hub-assist-skel span {
 	display: block;
@@ -1018,43 +1017,26 @@ html {
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: 10px;
 }
-.hub-wall > .hub-error,
-.hub-wall > .hub-wall-empty {
-	grid-column: 1 / -1;
-}
-.hub-wall-empty {
-	display: grid;
-	justify-items: start;
-	gap: 12px;
-	max-width: 520px;
-}
-.hub-wall-empty p {
-	margin: 0;
-}
-.hub-skel-wall {
-	display: contents;
-}
-.hub-skel-wall span,
 .hub-tile {
 	aspect-ratio: 1;
 	border-radius: 20px;
 }
-.hub-skel-wall span:first-child,
-.hub-wall[data-count='9'] .hub-tile:first-child {
+.hub-tile:first-child {
 	grid-column: span 2;
 	grid-row: span 2;
 }
 .hub-tile {
 	position: relative;
 	overflow: hidden;
-	background: var(--surface-2);
+	/* A neutral studio floor: the render brings all of the colour. */
+	background: radial-gradient(circle at 50% 42%, var(--surface-3), var(--surface-1) 72%);
 	isolation: isolate;
 }
 .hub-tile-open {
 	display: block;
 	height: 100%;
 	border-radius: inherit;
-	color: var(--on-scrim-bright);
+	color: var(--ink-bright);
 	text-decoration: none;
 }
 .hub-tile-open:focus-visible {
@@ -1064,7 +1046,8 @@ html {
 	display: block;
 	width: 100%;
 	height: 100%;
-	object-fit: cover;
+	padding: 8% 8% 24%;
+	object-fit: contain;
 	transition: transform var(--duration-slow) var(--ease-standard);
 }
 .hub-tile:hover img,
@@ -1073,26 +1056,19 @@ html {
 }
 .hub-tile-title {
 	position: absolute;
-	right: 0;
-	bottom: 0;
-	left: 0;
-	display: -webkit-box;
+	right: 14px;
+	bottom: 12px;
+	left: 14px;
 	overflow: hidden;
-	padding: 44px 14px 50px;
-	background: linear-gradient(to top, var(--scrim-strong), var(--scrim) 45%, transparent);
 	font-size: 13px;
 	font-weight: 500;
-	line-height: 1.35;
-	-webkit-box-orient: vertical;
-	-webkit-line-clamp: 2;
-	line-clamp: 2;
-	opacity: 0;
-	transition: opacity var(--duration-base);
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 .hub-tile-use {
 	position: absolute;
-	bottom: 12px;
-	left: 12px;
+	top: 12px;
+	right: 12px;
 	height: 30px;
 	padding: 0 12px;
 	border: 1px solid var(--on-scrim-stroke);
@@ -1110,8 +1086,6 @@ html {
 		background var(--duration-fast),
 		color var(--duration-fast);
 }
-.hub-tile:hover .hub-tile-title,
-.hub-tile:focus-within .hub-tile-title,
 .hub-tile:hover .hub-tile-use,
 .hub-tile:focus-within .hub-tile-use {
 	opacity: 1;
@@ -1126,17 +1100,18 @@ html {
 .hub-tile-use:focus-visible {
 	outline-color: var(--on-scrim-bright);
 }
-.hub-wall[data-count='9'] .hub-tile:first-child .hub-tile-title {
-	padding: 64px 20px 58px;
-	font-size: 15px;
-}
-.hub-wall[data-count='9'] .hub-tile:first-child .hub-tile-use {
+.hub-tile:first-child .hub-tile-title {
+	right: 20px;
 	bottom: 18px;
-	left: 18px;
+	left: 20px;
+	font-size: 16px;
 }
-/* No hover on touch: the title and the action are always there. */
+.hub-tile:first-child .hub-tile-use {
+	top: 18px;
+	right: 18px;
+}
+/* No hover on touch: the action is always there. */
 @media (hover: none) {
-	.hub-tile-title,
 	.hub-tile-use {
 		opacity: 1;
 	}
@@ -1485,7 +1460,9 @@ html {
 		padding: 0 8px;
 	}
 	.hub-kbd,
-	.hub-assist-btn span,
+	.hub-assist-btn span {
+		display: none;
+	}
 	.hub-assist-btn {
 		width: 36px;
 		padding: 0;
@@ -1568,7 +1545,6 @@ html {
 @media (prefers-reduced-motion: reduce) {
 	.hub-skel-list span,
 	.hub-skel-cards span,
-	.hub-skel-wall span,
 	.hub-frame-bones span,
 	.hub-assist-skel span {
 		animation: none;

@@ -8,8 +8,6 @@
 //           three.ws embed; every other tool gets a card that links to it
 
 export const SITE = 'https://three.ws';
-const MODEL = /^\/m\/([0-9a-f-]{36})\/?$/i;
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** The address to use for a three.ws path: as is locally, absolute when hosted. */
 export function siteUrl(path, hosted) {
@@ -22,31 +20,12 @@ export function sitePath(href) {
 	return h.startsWith(`${SITE}/`) ? h.slice(SITE.length) : h;
 }
 
-/** The model id in a `/m/<id>` path, or null. */
-export function modelId(path) {
-	const m = String(path || '').split(/[?#]/)[0].match(MODEL);
-	return m && UUID.test(m[1]) ? m[1].toLowerCase() : null;
-}
-
-/** id -> { glb, poster } for the creations whose files the embed can load. */
-export function modelIndex(payload) {
-	const out = new Map();
-	for (const c of Array.isArray(payload?.creations) ? payload.creations : []) {
-		const glb = c?.web_glb_url || c?.glb_url;
-		if (typeof c?.id !== 'string' || !UUID.test(c.id) || !/^https:\/\//.test(glb || '')) continue;
-		out.set(c.id.toLowerCase(), { glb, poster: /^https:\/\//.test(c.preview_image_url || '') ? c.preview_image_url : '' });
-	}
-	return out;
-}
-
 /** What to frame for a tab, or null when the tab has to be a card. */
-export function frameSrc(path, { hosted, title = '', models = new Map() }) {
+export function frameSrc(path, { hosted, title = '', picks = [] }) {
 	if (!hosted) return path;
-	const model = models.get(modelId(path));
-	if (!model) return null;
-	const q = new URLSearchParams({ src: model.glb, title });
-	if (model.poster) q.set('poster', model.poster);
-	return `${SITE}/forge/embed?${q}`;
+	const clean = String(path).split(/[?#]/)[0].replace(/\/$/, '');
+	const pick = picks.find((p) => p.href === clean);
+	return pick ? `${SITE}/forge/embed?${new URLSearchParams({ src: pick.glb, title })}` : null;
 }
 
 /** The embeddable three.ws assistant, for a host the chat API does not answer directly. */

@@ -11,7 +11,7 @@ This is the front end of the [three.ws Hub](https://three.ws/hub) as a standalon
 - Nine domains on a rail, each with its tools grouped by what you want to do
 - Tabs with pins, recents, deep links and keyboard control
 - One search over every tool and page (`Ctrl K`)
-- A live wall of 3D models from the public three.ws gallery
+- A wall of 3D models made on three.ws, each one open to view in 3D
 - A docked assistant
 - Plain JavaScript and CSS, with no UI framework and no runtime dependencies
 
@@ -37,7 +37,7 @@ three.ws only lets its pages be framed by its own domain, so what a tab shows de
 | Tools | The real pages, through a local proxy to three.ws | A card with a link to the tool |
 | 3D models on Home | The full model page | The interactive 3D viewer |
 | Assistant | The Hub's own chat pane, which can open tools in tabs | The embeddable three.ws assistant |
-| Search, tabs, pins, gallery | Yes | Yes |
+| Search, tabs, pins, model wall | Yes | Yes |
 
 The local proxy talks to the live site. Anything you do in a tab, such as generating a model, really happens on three.ws.
 
@@ -47,7 +47,7 @@ The local proxy talks to the live site. Anything you do in a tab, such as genera
 
 | Path | What it is |
 | --- | --- |
-| `index.html`, `src/hub/` | The Hub: layout, tabs, search, domains, gallery |
+| `index.html`, `src/hub/` | The Hub: layout, tabs, search, domains, model wall |
 | `src/hub/source.js` | Decides what a tab shows in each mode |
 | `src/desktop/` | Icons and the assistant pane, shared with the three.ws web desktop |
 | `src/styles/`, `src/fonts/` | The three.ws design tokens and fonts |

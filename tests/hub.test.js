@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { NAV_GROUPS, NAV_LINKS } from '../public/nav-data.js';
 import { DOMAINS, FALLBACK, buildCatalog, classify, extraPages, groupsFor, pathOnly, searchCatalog } from '../src/hub/domains.js';
@@ -18,7 +19,7 @@ import {
 	updateTab,
 } from '../src/hub/tabs.js';
 import { assistantApps } from '../src/hub/assist.js';
-import { WALL_FETCH, WALL_SIZE, shorten, wallTiles } from '../src/hub/gallery.js';
+import { PICKS } from '../src/hub/picks.js';
 import { parseActions, systemPrompt } from '../src/desktop/assistant/logic.js';
 
 const catalog = buildCatalog(NAV_GROUPS);
@@ -267,65 +268,22 @@ describe('hub assistant bridge', () => {
 	});
 });
 
-describe('hub wall of real creations', () => {
-	const id = (n) => `089e45cd-e2fc-4d6a-91db-${String(n).padStart(12, '0')}`;
-	const creation = (n, over = {}) => ({
-		id: id(n),
-		prompt: 'a locksmith in a utility vest with many small pockets over a plain shirt',
-		preview_image_url: `https://three.ws/cdn/forge/b709e282b7d8/${id(n)}.jpg`,
-		...over,
-	});
-
-	it('turns the gallery feed into tiles that open the model page in a Hub tab', () => {
-		const tiles = wallTiles({ enabled: true, creations: [creation(1)] });
-		expect(tiles).toEqual([
-			{
-				id: id(1),
-				href: `/m/${id(1)}`,
-				img: `https://three.ws/cdn/forge/b709e282b7d8/${id(1)}.jpg`,
-				title: 'A locksmith in a utility vest with many small pockets over a plain shirt',
-				tab: 'A locksmith in a utility...',
-				prompt: 'a locksmith in a utility vest with many small pockets over a plain shirt',
-			},
-		]);
-		expect(isFramablePath(tiles[0].href)).toBe(true);
-	});
-
-	it('fills the wall and no more, skipping repeats', () => {
-		const creations = Array.from({ length: WALL_FETCH }, (_, i) => creation(i % 20));
-		const tiles = wallTiles({ creations });
-		expect(tiles).toHaveLength(WALL_SIZE);
-		expect(new Set(tiles.map((t) => t.id)).size).toBe(WALL_SIZE);
-	});
-
-	it('drops a creation whose id, preview or prompt cannot be shown safely', () => {
-		const bad = [
-			creation(1, { id: '../../login' }),
-			creation(2, { id: 'javascript:alert(1)' }),
-			creation(3, { preview_image_url: 'javascript:alert(1)' }),
-			creation(4, { preview_image_url: 'http://three.ws/a.jpg' }),
-			creation(5, { preview_image_url: '//elsewhere.example/a.jpg' }),
-			creation(6, { preview_image_url: 'https://three.ws/a.jpg" onerror="x' }),
-			creation(7, { preview_image_url: null }),
-			creation(8, { prompt: '   ' }),
-			null,
-			'nope',
-		];
-		expect(wallTiles({ creations: bad })).toEqual([]);
-		expect(wallTiles({ creations: [creation(9, { preview_image_url: '/cdn/forge/a.jpg' })] })).toHaveLength(1);
-	});
-
-	it('survives a feed that is off, empty or not the shape it expects', () => {
-		for (const payload of [null, undefined, {}, { enabled: false }, { creations: null }, { creations: 'x' }, []]) {
-			expect(wallTiles(payload)).toEqual([]);
+describe('hub wall of picks', () => {
+	it('has nine different models, each with a title, a prompt and a render', () => {
+		expect(PICKS).toHaveLength(9);
+		expect(new Set(PICKS.map((p) => p.id)).size).toBe(9);
+		for (const p of PICKS) {
+			expect(p.title.length, p.id).toBeGreaterThan(2);
+			expect(p.prompt.trim(), p.id).not.toBe('');
+			expect(existsSync(new URL(`../src/hub/made/${p.id}.webp`, import.meta.url)), `${p.title} has no render`).toBe(true);
 		}
 	});
 
-	it('shortens at a word boundary and leaves short text alone', () => {
-		expect(shorten('a brass key', 30)).toBe('a brass key');
-		expect(shorten('  a   brass\n key  ', 30)).toBe('a brass key');
-		const cut = shorten('a persian archer in a layered patterned tunic with a soft cap', 30);
-		expect(cut.length).toBeLessThanOrEqual(30);
-		expect(cut).toBe('a persian archer in a...');
+	it('opens each one in a tab, from its own file on three.ws', () => {
+		for (const p of PICKS) {
+			expect(isFramablePath(p.href)).toBe(true);
+			expect(p.href).toMatch(/^\/m\/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/);
+			expect(p.glb.startsWith('https://three.ws/cdn/') && p.glb.endsWith(`${p.id}.web.glb`), p.title).toBe(true);
+		}
 	});
 });

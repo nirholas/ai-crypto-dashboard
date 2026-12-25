@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { SITE, assistantEmbed, frameSrc, modelId, modelIndex, sitePath, siteUrl } from '../src/hub/source.js';
+import { SITE, assistantEmbed, frameSrc, sitePath, siteUrl } from '../src/hub/source.js';
 
 const ID = '66d2b010-188a-451d-a844-c17c79aca496';
-const creation = { id: ID, web_glb_url: `${SITE}/cdn/a.web.glb`, glb_url: `${SITE}/cdn/a.glb`, preview_image_url: `${SITE}/cdn/a.jpg` };
+const picks = [{ id: ID, href: `/m/${ID}`, glb: `${SITE}/cdn/a.web.glb` }];
 
 describe('links', () => {
 	it('stay as paths locally and point at three.ws when hosted', () => {
@@ -17,33 +17,19 @@ describe('links', () => {
 	});
 });
 
-describe('models', () => {
-	it('reads an id only from a model page', () => {
-		expect(modelId(`/m/${ID}`)).toBe(ID);
-		expect(modelId(`/m/${ID.toUpperCase()}/?x=1`)).toBe(ID);
-		for (const bad of ['/m/nope', '/forge', `/m/${ID}/edit`, '', null, undefined]) expect(modelId(bad), String(bad)).toBe(null);
-	});
-	it('indexes creations that have a file, preferring the web version', () => {
-		const m = modelIndex({ creations: [creation, { id: ID.replace('6', '7') }, { id: 'x', glb_url: 'https://a/b.glb' }, null] });
-		expect([...m]).toEqual([[ID, { glb: creation.web_glb_url, poster: creation.preview_image_url }]]);
-		expect(modelIndex(null).size).toBe(0);
-		expect(modelIndex({ creations: [{ id: ID, glb_url: 'javascript:alert(1)' }] }).size).toBe(0);
-	});
-});
-
 describe('what a tab frames', () => {
-	const models = modelIndex({ creations: [creation] });
 	it('is the real page locally', () => {
 		expect(frameSrc('/markets', { hosted: false })).toBe('/markets');
 	});
-	it('is the public embed for a known model when hosted', () => {
-		const u = new URL(frameSrc(`/m/${ID}`, { hosted: true, title: 'A & B', models }));
+	it('is the public embed for a pick when hosted, with or without a query', () => {
+		const u = new URL(frameSrc(`/m/${ID}`, { hosted: true, title: 'A & B', picks }));
+		expect(frameSrc(`/m/${ID}/?x=1`, { hosted: true, picks })).toContain('/forge/embed?');
 		expect(u.origin + u.pathname).toBe(`${SITE}/forge/embed`);
-		expect(Object.fromEntries(u.searchParams)).toEqual({ src: creation.web_glb_url, title: 'A & B', poster: creation.preview_image_url });
+		expect(Object.fromEntries(u.searchParams)).toEqual({ src: picks[0].glb, title: 'A & B' });
 	});
 	it('is nothing for a page that refuses to be framed', () => {
-		expect(frameSrc('/markets', { hosted: true, models })).toBe(null);
-		expect(frameSrc(`/m/${ID.replace('6', '7')}`, { hosted: true, models })).toBe(null);
+		expect(frameSrc('/markets', { hosted: true, picks })).toBe(null);
+		expect(frameSrc(`/m/${ID.replace('6', '7')}`, { hosted: true, picks })).toBe(null);
 	});
 	it('pins the assistant to the host that docks it', () => {
 		expect(new URL(assistantEmbed('https://demo.example')).searchParams.get('targetOrigin')).toBe('https://demo.example');
