@@ -1,23 +1,38 @@
 # AI Crypto Dashboard
 
-Open-source AI crypto dashboard: AI agents, trading, DeFi, markets and text-to-3D tools in one tabbed workspace.
+One tabbed workspace for AI agents, crypto trading, DeFi, market data and text-to-3D. Open source, in plain JavaScript with no framework.
 
-This is the front end of the [three.ws Hub](https://three.ws/hub) as a standalone demo. The tools and their APIs run on three.ws and are not in this repo.
+**[Live demo](https://ai-crypto-dashboard.nirholas.workers.dev)** · [Full version on three.ws](https://three.ws/hub) · [How it works](docs/hub.md)
 
-**[Live demo](https://ai-crypto-dashboard.nirholas.workers.dev)** · [The real Hub](https://three.ws/hub)
+[![The Home view: a rail of domains, a prompt box and a wall of 3D models](docs/screenshot.png)](https://ai-crypto-dashboard.nirholas.workers.dev)
 
-![The Hub's Home view: a domain rail, a prompt box and a wall of 3D models](docs/screenshot.png)
+This repo is the front end of the [three.ws Hub](https://three.ws/hub). The tools it opens and their APIs run on three.ws and are not in this repo.
 
-- Nine domains on a rail, each with its tools grouped by what you want to do
-- Tabs with pins, recents, deep links and keyboard control
-- One search over every tool and page (`Ctrl K`)
-- A wall of 3D models made on three.ws, each one open to view in 3D
-- A docked assistant
-- Plain JavaScript and CSS, with no UI framework and no runtime dependencies
+## Features
 
-## Run it
+- **Tabs:** keep up to 12 tools open, pin the ones you use most, and share a link that opens a tool in its tab.
+- **Search:** press `Ctrl K` (`Cmd K` on a Mac) to search every tool and page.
+- **Assistant:** ask questions in a chat pane beside your work.
+- **3D models:** open nine models made on three.ws, or reuse their prompts to make your own.
+- **Light code:** plain JavaScript and CSS, with no runtime dependencies.
 
-Needs Node 22.12 or newer.
+The tools are grouped into nine domains:
+
+| Domain | What you can do |
+| --- | --- |
+| 3D | Generate, capture, rig and animate 3D models and avatars |
+| Agents | Build an agent, give it a body and skills, then chat, hire and team up |
+| Trade | Launch a coin on Solana, use the trading terminal and automate strategies |
+| Markets | Follow live prices, screeners, news and on-chain signals |
+| DeFi | Check yields, protocol data, staking and chain health |
+| Wallet | See your portfolio, credits and payments |
+| Play | Walk through worlds, enter arenas and climb leaderboards |
+| Explore | Search three.ws, see trending work and take the guided tour |
+| Build | Find docs, tutorials, APIs, SDKs and MCP tools |
+
+## Quick start
+
+You need Node 22.12 or newer.
 
 ```bash
 git clone https://github.com/nirholas/ai-crypto-dashboard.git
@@ -26,43 +41,51 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5180.
+Then open <http://localhost:5180>.
 
-## Two ways to run it
+> [!IMPORTANT]
+> The local version uses the live three.ws site. Anything you do in a tab, such as generating a model or making a trade, happens for real.
 
-three.ws only lets its pages be framed by its own domain, so what a tab shows depends on where the Hub runs.
+## Local and hosted versions
 
-| | Local: `npm run dev` | Hosted: `npm run build` |
+three.ws only lets its own domain frame its pages, so a hosted copy shows less than a local one. Search, tabs, pins and the wall of models work in both.
+
+| | Local (`npm run dev`) | Hosted (`npm run build`) |
 | --- | --- | --- |
-| Tools | The real pages, through a local proxy to three.ws | A card with a link to the tool |
-| 3D models on Home | The full model page | The interactive 3D viewer |
-| Assistant | The Hub's own chat pane, which can open tools in tabs | The embeddable three.ws assistant |
-| Search, tabs, pins, model wall | Yes | Yes |
+| Tools | The real pages, through a local proxy | A card that links to the tool |
+| 3D models on Home | The full model page | An interactive 3D viewer |
+| Assistant | Can open tools in tabs | The embedded three.ws assistant |
 
-The local proxy talks to the live site. Anything you do in a tab, such as generating a model, really happens on three.ws.
+## Deploy
 
-`npm run build` writes a static site to `dist/`. Its paths are relative, so it works at a domain root or in a subfolder such as GitHub Pages. Check it with `npm run preview`. The live demo runs on Cloudflare: `npm run build`, then `npx wrangler deploy` with the settings in `wrangler.jsonc`.
+`npm run build` writes a static site to `dist/`. It works at the root of a domain or in a subfolder, such as on GitHub Pages. Run `npm run preview` to check it first.
 
-## What is in here
-
-| Path | What it is |
-| --- | --- |
-| `index.html`, `src/hub/` | The Hub: layout, tabs, search, domains, model wall |
-| `src/hub/source.js` | Decides what a tab shows in each mode |
-| `src/desktop/` | Icons and the assistant pane, shared with the three.ws web desktop |
-| `src/styles/`, `src/fonts/` | The three.ws design tokens and fonts |
-| `scripts/sync.mjs` | Fetches the menu and page index from three.ws |
-| `docs/hub.md` | How the Hub works |
-| `docs/design-notes.md` | The research and rules behind the design |
-
-`npm run dev`, `npm run build` and `npm test` fetch the menu and page index when the saved copy is over 12 hours old. `npm run sync` fetches them now.
-
-## Tests
+The live demo runs on Cloudflare, with its settings in [`wrangler.jsonc`](wrangler.jsonc):
 
 ```bash
-npm test
+npm run build
+npx wrangler deploy
 ```
+
+## Development
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Starts the local version |
+| `npm test` | Runs the tests |
+| `npm run build` | Builds the static site |
+| `npm run sync` | Fetches the latest menu and page index from three.ws |
+
+The first three also sync when the saved copy is more than 12 hours old.
+
+| Path | What it holds |
+| --- | --- |
+| [`index.html`](index.html), [`src/hub/`](src/hub) | The workspace: layout, tabs, search, domains and the wall of models |
+| [`src/desktop/`](src/desktop) | Icons and the assistant pane |
+| [`src/styles/`](src/styles), [`src/fonts/`](src/fonts) | Design tokens and fonts |
+| [`docs/hub.md`](docs/hub.md) | How the Hub works, including keyboard shortcuts |
+| [`docs/design-notes.md`](docs/design-notes.md) | The research and rules behind the design |
 
 ## License
 
-[Apache 2.0](LICENSE). The fonts in `src/fonts/` (Inter, Space Grotesk, JetBrains Mono) are under the SIL Open Font License; their license files are beside them.
+[Apache 2.0](LICENSE). The fonts in [`src/fonts/`](src/fonts) (Inter, Space Grotesk and JetBrains Mono) use the SIL Open Font License, with license files beside them.

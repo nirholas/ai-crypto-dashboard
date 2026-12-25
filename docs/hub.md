@@ -2,7 +2,7 @@
 
 three.ws does four things that usually live on four different sites: it generates 3D, it runs AI agents, it launches and trades tokens on Solana, and it tracks markets, DeFi and your wallet. The Hub at [`/hub`](https://three.ws/hub) puts all of it in one window so you never have to leave to do the next thing.
 
-It is a view over the tools that already exist, not a copy of them. On three.ws, and when you run this repo locally, every tab is the real page. A hosted copy of this repo shows less: see [the README](../README.md#two-ways-to-run-it).
+It is a view over the tools that already exist, not a copy of them. On three.ws, and when you run this repo locally, every tab is the real page. A hosted copy of this repo shows less: see [the README](../README.md#local-and-hosted-versions).
 
 ## What you get
 
