@@ -1,0 +1,5 @@
+node_modules
+dist/
+# Fetched from three.ws by scripts/sync.mjs
+public/nav-data.js
+public/features.json
