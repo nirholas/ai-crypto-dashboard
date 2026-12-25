@@ -4,6 +4,8 @@ Open-source AI crypto dashboard: AI agents, trading, DeFi, markets and text-to-3
 
 This is the front end of the [three.ws Hub](https://three.ws/hub) as a standalone demo. The tools and their APIs run on three.ws and are not in this repo.
 
+**[Live demo](https://ai-crypto-dashboard.nirholas.workers.dev)** · [The real Hub](https://three.ws/hub)
+
 ![The Hub's Home view: a domain rail, a prompt box and a wall of 3D models](docs/screenshot.png)
 
 - Nine domains on a rail, each with its tools grouped by what you want to do
@@ -39,7 +41,7 @@ three.ws only lets its pages be framed by its own domain, so what a tab shows de
 
 The local proxy talks to the live site. Anything you do in a tab, such as generating a model, really happens on three.ws.
 
-`npm run build` writes a static site to `dist/`. Its paths are relative, so it works at a domain root or in a subfolder such as GitHub Pages. Check it with `npm run preview`.
+`npm run build` writes a static site to `dist/`. Its paths are relative, so it works at a domain root or in a subfolder such as GitHub Pages. Check it with `npm run preview`. The live demo runs on Cloudflare: `npm run build`, then `npx wrangler deploy` with the settings in `wrangler.jsonc`.
 
 ## What is in here
 
